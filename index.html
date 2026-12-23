@@ -7,7 +7,7 @@
 <title>Open Source DB Release Monitor</title>
 <style>
 :root{--bg:#f4f6fa;--ink:#182338;--muted:#657289;--line:#e1e6ef;--accent:#24479a;--white:#fff;--green:#137248;--amber:#955311;--red:#b12a3b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;font-size:14px;line-height:1.5}a{color:var(--accent)}header{background:#14223b;color:white;padding:28px max(24px,calc((100% - 1320px)/2));border-bottom:3px solid #3b6ee7}header h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em;line-height:1.2;margin:0 0 5px}header p{margin:0;color:#bac9e4;font-size:13px}main{max-width:1368px;margin:auto;padding:26px 24px 36px}.toolbar{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}.last{color:var(--muted);font-size:13px}.refresh{display:inline-flex;align-items:center;gap:7px;background:white;border:1px solid var(--line);padding:8px 13px;border-radius:7px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}.refresh:hover{background:#eef3ff}.refresh[disabled]{opacity:.55;cursor:wait}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #16254006;min-width:0;align-self:start}.panel-header{display:flex;align-items:center;gap:11px;padding:16px 18px;border-bottom:1px solid var(--line)}.mark{width:12px;height:28px;border-radius:4px;flex:none;background:#36689c}.panel[data-product="MySQL"] .mark{background:#00758f}.panel[data-product="MariaDB"] .mark{background:#b08061}.panel[data-product="PostgreSQL"] .mark{background:#336791}.panel[data-product="MaxScale"] .mark{background:#765b9e}.panel h2{font-size:20px;letter-spacing:-.025em;margin:0}.count{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;min-width:480px}th{font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:.02em;color:#67748b;text-align:left;background:#f8fafc;padding:8px 11px;white-space:nowrap}td{padding:12px 11px;vertical-align:top;border-top:1px solid #edf0f5;white-space:nowrap}td:first-child,th:first-child{padding-left:18px}td:last-child,th:last-child{padding-right:18px}.version{font-size:17px;font-weight:750;color:#1d3157;line-height:1.25}.series{font-size:11px;color:var(--muted);margin-top:2px}.date{font-variant-numeric:tabular-nums}.status{display:inline-block;border-radius:5px;font-size:10px;font-weight:700;padding:3px 6px;line-height:1.2;white-space:nowrap}.green{background:#e6f5ec;color:var(--green)}.red{background:#fff0f1;color:var(--red)}.amber{background:#fff4dc;color:var(--amber)}.neutral{background:#eef1f6;color:#56647b}.blue{background:#e9efff;color:#24479a}.track{display:block;margin-top:5px;font-size:11px;color:#657289}.notes{font-size:12px;font-weight:650;text-decoration:none;white-space:nowrap}.notes:hover{text-decoration:underline}.summary td{padding:0 18px 12px;border-top:0;white-space:normal;color:#36465c;font-size:12px}.summary p{margin:0;line-height:1.55}.summary .caution{color:var(--amber);margin-top:4px}.empty{padding:25px 18px;color:var(--muted);text-align:center;font-size:13px}.panel-footer{padding:9px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted);background:#fbfcfd}.error{padding:14px 18px;border:1px solid #f0b4ba;background:#fff1f2;color:#9f2836;border-radius:8px;margin:0 0 18px;font-size:13px}.error a{color:#9f2836;font-weight:600}.error[hidden]{display:none}.new{margin:4px 0 0 0;display:inline-block}footer{max-width:1320px;margin:0 auto;padding:18px 24px 34px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}footer strong{color:var(--ink)}footer span{display:block;margin-top:4px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;font-size:14px;line-height:1.5}a{color:var(--accent)}header{background:#14223b;color:white;padding:28px max(24px,calc((100% - 1320px)/2));border-bottom:3px solid #3b6ee7}header h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em;line-height:1.2;margin:0 0 5px}header p{margin:0;color:#bac9e4;font-size:13px}main{max-width:1368px;margin:auto;padding:26px 24px 36px}.toolbar{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}.last{color:var(--muted);font-size:13px}.refresh{display:inline-flex;align-items:center;gap:7px;background:white;border:1px solid var(--line);padding:8px 13px;border-radius:7px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}.refresh:hover{background:#eef3ff}.refresh[disabled]{opacity:.55;cursor:wait}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #16254006;min-width:0;align-self:start}.panel-header{display:flex;align-items:center;gap:11px;padding:16px 18px;border-bottom:1px solid var(--line)}.mark{width:12px;height:28px;border-radius:4px;flex:none;background:#36689c}.panel[data-product="MySQL"] .mark{background:#00758f}.panel[data-product="MariaDB"] .mark{background:#b08061}.panel[data-product="PostgreSQL"] .mark{background:#336791}.panel[data-product="MaxScale"] .mark{background:#765b9e}.panel h2{font-size:20px;letter-spacing:-.025em;margin:0}.count{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;min-width:480px}th{font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:.02em;color:#67748b;text-align:left;background:#f8fafc;padding:8px 11px;white-space:nowrap}td{padding:12px 11px;vertical-align:top;border-top:1px solid #edf0f5;white-space:nowrap}td:first-child,th:first-child{padding-left:18px}td:last-child,th:last-child{padding-right:18px}.version{font-size:17px;font-weight:750;color:#1d3157;line-height:1.25}.series{font-size:11px;color:var(--muted);margin-top:2px}.date{font-variant-numeric:tabular-nums}.status{display:inline-block;border-radius:5px;font-size:10px;font-weight:700;padding:3px 6px;line-height:1.2;white-space:nowrap}.green{background:#e6f5ec;color:var(--green)}.red{background:#fff0f1;color:var(--red)}.amber{background:#fff4dc;color:var(--amber)}.neutral{background:#eef1f6;color:#56647b}.blue{background:#e9efff;color:#24479a}.track{display:block;margin-top:5px;font-size:11px;color:#657289}.lifecycle{min-width:100px}.lifecycle .eol{margin-top:3px;font-variant-numeric:tabular-nums;white-space:normal}.lifecycle>div:first-child{white-space:normal}.notes{font-size:12px;font-weight:650;text-decoration:none;white-space:nowrap}.notes:hover{text-decoration:underline}.summary td{padding:0 18px 12px;border-top:0;white-space:normal;color:#36465c;font-size:12px}.summary p{margin:0;line-height:1.55}.summary .caution{color:var(--amber);margin-top:4px}.empty{padding:25px 18px;color:var(--muted);text-align:center;font-size:13px}.panel-footer{padding:9px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted);background:#fbfcfd}.error{padding:14px 18px;border:1px solid #f0b4ba;background:#fff1f2;color:#9f2836;border-radius:8px;margin:0 0 18px;font-size:13px}.error a{color:#9f2836;font-weight:600}.error[hidden]{display:none}.new{margin:4px 0 0 0;display:inline-block}footer{max-width:1320px;margin:0 auto;padding:18px 24px 34px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}footer strong{color:var(--ink)}footer span{display:block;margin-top:4px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}@media(max-width:540px){header{padding:24px 16px}main{padding:20px 12px 28px}.toolbar{gap:9px}.last{font-size:12px}.grid{gap:13px}.panel-header{padding:14px 16px}.panel h2{font-size:18px}.panel-footer{padding:9px 16px}footer{padding:18px 13px 28px}}
 </style>
 </head>
@@ -84,6 +84,43 @@ function normalizeDate(value) {
   const m = String(value || "").trim().match(/^(\d{4})[-./\s]+(\d{1,2})[-./\s]+(\d{1,2})/);
   return m ? m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0") : "";
 }
+// Lifecycle policies may publish only a month or quarter. Never invent a day.
+function lifecyclePeriod(value) {
+  const source = String(value || "").trim();
+  if (!source || /^(?:[-–—]|N\/?A|null)$/i.test(source)) return null;
+  const date = normalizeDate(source);
+  if (date) {
+    const start = Date.parse(date+"T00:00:00Z");
+    if (Number.isFinite(start) && new Date(start).toISOString().slice(0,10) === date) {
+      return {label:date,start,end:start,precision:"day"};
+    }
+  }
+  const qFirst=source.match(/^Q([1-4])\s*[-/ ]?\s*(\d{4})$/i);
+  const yFirst=source.match(/^(\d{4})\s*[-/ ]?\s*Q([1-4])$/i);
+  if (qFirst || yFirst) {
+    const quarter=Number(qFirst ? qFirst[1] : yFirst[2]);
+    const year=Number(qFirst ? qFirst[2] : yFirst[1]);
+    const month=(quarter-1)*3;
+    return {label:"Q"+quarter+" "+year,start:Date.UTC(year,month,1),end:Date.UTC(year,month+3,0),precision:"quarter"};
+  }
+  const m=source.match(/^(\d{4})[-./\s]+(\d{1,2})\.?$/);
+  if (m && Number(m[2])>=1 && Number(m[2])<=12) {
+    const year=Number(m[1]), month=Number(m[2])-1;
+    return {label:m[1]+"-"+m[2].padStart(2,"0"),start:Date.UTC(year,month,1),end:Date.UTC(year,month+1,0),precision:"month"};
+  }
+  // Preserve other official policy wording rather than guessing a date.
+  return {label:source,precision:"text"};
+}
+function lifecycleWarning(period, status) {
+  if (!period || !Number.isFinite(period.start) || String(status).toLowerCase()!=="supported") return "";
+  const today = new Date();
+  const now = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
+  if (period.precision!=="day" && period.start<=now && now<=period.end) return "EOS 기간";
+  if (period.start>=now && period.end-now<=180*86400000) return "EOS 임박";
+  // For approximate dates, distinguish partial overlap with the 180-day window.
+  if (period.precision!=="day" && period.start>=now && period.start-now<=180*86400000) return "EOS 예정";
+  return "";
+}
 function dateMs(value) {
   const iso = normalizeDate(value);
   return iso ? Date.parse(iso+"T00:00:00Z") : NaN;
@@ -143,7 +180,7 @@ function renderProduct(product, records, pending=false) {
   } else {
     const wrap = el("div",null,"table-wrap"), table = el("table");
     const thead=el("thead"), header=el("tr");
-    ["Version","Release","EOS","Support","Notes"].forEach(s=>header.append(el("th",s)));
+    ["Version","Release","EOS / EOL","Support","Notes"].forEach(s=>header.append(el("th",s)));
     thead.append(header);table.append(thead);
     const tbody=el("tbody");
     for (const r of rows) {
@@ -152,16 +189,21 @@ function renderProduct(product, records, pending=false) {
       v.append(el("div",r.Version,"version"),el("div",r.Series+" Series","series"));
       const releaseAge = -diffDays(r["Release Date"]);
       if (releaseAge >= 0 && releaseAge <= 7) v.append(el("span","NEW","status green new"));
-      const end=el("td",normalizeDate(r["EOS Date"])||"—","date");
-      const endDays = diffDays(r["EOS Date"]);
-      if (endDays >= 0 && endDays <= 180 && (r["Support Status"]||"").toLowerCase()==="supported") {
-        end.append(el("div","EOS 임박","status amber new"));
-      }
+      const eos=lifecyclePeriod(r["EOS Date"]);
+      const eol=lifecyclePeriod(r["EOL Date"]);
+      const end=el("td",null,"date lifecycle");
+      end.append(el("div",eos ? eos.label : "—"));
+      if (eol) end.append(el("div","EOL "+eol.label,"track eol"));
+      const warning=lifecycleWarning(eos,r["Support Status"]||"");
+      if (warning) end.append(el("span",warning,"status amber new"));
       const sts=el("td");
       const status=r["Support Status"]||"미확인";
       sts.append(el("span",status,status.toLowerCase()==="supported"?"status green":status.toLowerCase()==="eos"||status.toLowerCase()==="eol"?"status red":"status neutral"));
       if (product.name==="PostgreSQL") sts.append(el("span","5-Year Support","track"));
-      else if (r.LTS && r.LTS.toUpperCase()!=="N/A") sts.append(el("span",/^yes$/i.test(r.LTS)?"LTS":/^no$/i.test(r.LTS)?"Non-LTS":r.LTS,"track"));
+      else if (r.LTS && r.LTS.toUpperCase()!=="N/A") {
+        const track=/^yes$/i.test(r.LTS)?"LTS":/^no$/i.test(r.LTS)?(product.name==="MariaDB"?"Rolling":"Non-LTS"):r.LTS;
+        sts.append(el("span",track,"track"));
+      }
       const notes=el("td");
       const noteURL=officialUrl(r["Official URL"]);
       if(noteURL)notes.append(link("원문 ↗",noteURL,"notes")); else notes.textContent="—";

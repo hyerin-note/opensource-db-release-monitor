@@ -18,6 +18,8 @@
 .lifecycle-guide p{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
 .lifecycle-guide a{color:inherit;text-underline-offset:2px}
 @media(max-width:640px){.lifecycle-guide{padding:13px 15px}.lifecycle-guide dl{grid-template-columns:1fr}}
+
+.version-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.download{font-size:10px;line-height:1.2;font-weight:650;color:var(--accent);border:1px solid #d6e0f2;background:#f5f8ff;border-radius:5px;padding:4px 5px;text-decoration:none;white-space:nowrap}.download:hover{background:#e7efff}.history-row td,.security-row td{padding:0 18px 10px;border-top:0;white-space:normal}.security-box{border-left:2px solid #d7e0ec;padding:5px 9px;color:var(--muted);font-size:11px}.security-title{font-weight:700;color:#36465c;display:inline-block;margin-right:6px}.cve-count{font-size:10px;font-weight:700;color:#955311;background:#fff4dc;border-radius:4px;padding:2px 5px;margin-right:6px;display:inline-block}.cve-chip{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-size:11px;text-decoration:none;color:var(--accent);border:1px solid #dfe5ef;border-radius:4px;background:#fff;padding:2px 5px;margin:2px 4px 1px 0}.cve-chip:hover{text-decoration:underline}.cve-chip .score{color:#657289;font-size:10px}.cve-more,.history{font-size:11px;color:var(--muted)}.cve-more summary,.history summary{cursor:pointer;font-weight:600;color:var(--accent);line-height:1.5}.history{padding:5px 8px;background:#f7f9fc;border:1px solid #e6ebf3;border-radius:6px}.history[open] summary{margin-bottom:5px}.history-item{padding:8px 2px;border-top:1px solid #e1e6ef;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.history-main{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.history-version{font-weight:750;color:#1d3157;font-size:13px}.history-date{font-size:11px;color:var(--muted)}.history-item .security-box{grid-column:1/-1}.history-item .notes{align-self:center}.security-source{font-size:11px;text-decoration:none;margin-left:5px}.security-source:hover{text-decoration:underline}.history-empty{color:#657289;font-size:11px;margin:0}.cve-list{padding-top:3px}
 </style>
 </head>
 <body>
@@ -50,6 +52,7 @@
       <a href="https://mariadb.com/engineering-policies/" target="_blank" rel="noopener noreferrer">MaxScale</a>은 Standard Support / 유지보수 종료일,
       <a href="https://www.postgresql.org/support/versioning/" target="_blank" rel="noopener noreferrer">PostgreSQL</a>과
       <a href="https://mariadb.org/about/#maintenance-policy" target="_blank" rel="noopener noreferrer">MariaDB Community</a>는 커뮤니티 유지보수 종료일을 EOS에 표시합니다.</p>
+    <p>다운로드 버튼은 공식 사이트에 직접 연결됩니다. 정확한 버전 페이지를 확인할 수 없는 경우에는 공식 선택 페이지로 연결합니다. CVE는 공식 자료에 등록된 수정 항목 또는 구분 표시된 관련 보안 공지만 제공합니다.</p>
   </aside>
 </main>
 <footer>
@@ -194,69 +197,144 @@ function latestBySeries(records) {
 function appendEmpty(panel, message) {
   panel.append(el("div",message,"empty"));
 }
+// Only vendor-owned HTTPS links, as stored by the collector. No tracking redirects.
+function downloadInfo(r) {
+  const supplied=officialUrl(r["Download URL"]);
+  const status=r["Download Status"]||"";
+  if(supplied) return {url:supplied,exact:status==="exact",label:r["Download Label"]||""};
+  const v=String(r.Version);
+  if(!/^\d+(?:\.\d+){1,3}$/.test(v)) return null;
+  if(r.Product==="PostgreSQL") return {url:"https://www.postgresql.org/ftp/source/v"+v+"/",exact:true,label:"공식 소스 파일"};
+  if(r.Product==="MariaDB") return {url:"https://downloads.mariadb.org/mariadb/"+v+"/",exact:true,label:"MariaDB Foundation 버전 다운로드"};
+  if(r.Product==="MySQL") return {url:"https://downloads.mysql.com/archives/community/?version="+encodeURIComponent(v),exact:false,label:"공식 아카이브에서 버전·OS 선택"};
+  if(r.Product==="MaxScale") return {url:"https://mariadb.com/downloads/",exact:false,label:"공식 다운로드에서 MaxScale 버전 선택 (계정 필요 가능)"};
+  return null;
+}
+function downloadButton(r) {
+  const d=downloadInfo(r); if(!d) return null;
+  const a=link(d.exact?"↓ 다운로드":"↓ 선택",d.url,"download");
+  a.title=d.label||"공식 다운로드";
+  a.setAttribute("aria-label",r.Version+" "+(d.label||"공식 다운로드"));
+  return a;
+}
+function parseCves(r) {
+  let items;
+  try{items=JSON.parse(r["CVE Data"]||"[]");}catch(_){return [];}
+  if(!Array.isArray(items))return [];
+  const seen=new Set(),out=[];
+  for(const c of items){
+    if(!c||!/^CVE-\d{4}-\d{4,}$/i.test(String(c.id)))continue;
+    const id=String(c.id).toUpperCase();
+    if(seen.has(id))continue;seen.add(id);
+    const score=c.score!==null&&c.score!==undefined&&c.score!==""?Number(c.score):NaN;
+    out.push({id,score:Number.isFinite(score)&&score>=0&&score<=10?score:null,url:officialUrl(c.url)||officialUrl(r["CVE URL"])||officialUrl(r["Official URL"]),component:String(c.component||"")});
+  }
+  return out.sort((a,b)=>(b.score??-1)-(a.score??-1)||a.id.localeCompare(b.id));
+}
+function cveChip(c) {
+  const x=c.url?link(c.id,c.url,"cve-chip"):el("span",c.id,"cve-chip");
+  if(c.score!==null)x.append(el("span",c.score.toFixed(1),"score"));
+  if(c.component)x.title=c.component;
+  return x;
+}
+function securityBlock(r) {
+  const box=el("div",null,"security-box"), status=r["CVE Status"]||"", cves=parseCves(r);
+  const source=officialUrl(r["CVE URL"]);
+  const heading=el("span",status==="advisory"?"관련 보안 공지 CVE":"수정 CVE","security-title");
+  box.append(heading);
+  if(cves.length){
+    box.append(el("span",cves.length+"건","cve-count"));
+    for(const c of cves.slice(0,3))box.append(cveChip(c));
+    if(cves.length>3){
+      const more=el("details",null,"cve-more");
+      more.append(el("summary","나머지 "+(cves.length-3)+"건 보기"));
+      const list=el("div",null,"cve-list");
+      for(const c of cves.slice(3)) list.append(cveChip(c));
+      more.append(list);box.append(more);
+    }
+    if(status==="advisory")box.append(el("div","해당 보안 공지의 관련 항목이며 정확한 수정 버전은 원문에서 확인하세요."));
+  }else{
+    const messages={"verified":"공식 목록에 등록된 수정 CVE 없음","not_listed":"공식 릴리스 노트에 CVE 명시 없음","unavailable":"공식 출처 자동 확인 실패","manual":"수정 버전 매핑 확인 필요","advisory":"관련 보안 공지에서 확인 필요"};
+    box.append(el("span",messages[status]||"수집 대기"));
+  }
+  if(source)box.append(link("공식 보안 정보 ↗",source,"security-source"));
+  return box;
+}
+function allSeriesVersions(records, series) {
+  const map=new Map();
+  for(const r of records){
+    if(r.Series!==series)continue;
+    const prev=map.get(r.Version);
+    if(!prev || normalizeDate(r["Release Date"])>normalizeDate(prev["Release Date"]))map.set(r.Version,r);
+  }
+  return [...map.values()].sort((a,b)=>compareVersion(b.Version,a.Version));
+}
+function historyBlock(records, current) {
+  const older=allSeriesVersions(records,current.Series).filter(r=>compareVersion(r.Version,current.Version)<0);
+  if(!older.length) return el("p","이전 버전 기록 없음","history-empty");
+  const details=el("details",null,"history");
+  details.append(el("summary","이전 버전 "+older.length+"개 보기"));
+  for(const r of older){
+    const item=el("div",null,"history-item"), line=el("div",null,"history-main");
+    line.append(el("span",r.Version,"history-version"));
+    const dl=downloadButton(r);if(dl)line.append(dl);
+    line.append(el("span",normalizeDate(r["Release Date"])||"—","history-date"));
+    item.append(line);
+    const u=officialUrl(r["Official URL"]);
+    if(u)item.append(link("릴리스 원문 ↗",u,"notes"));
+    else item.append(el("span",""));
+    item.append(securityBlock(r));details.append(item);
+  }
+  return details;
+}
 function renderProduct(product, records, pending=false) {
-  const panel = el("article",null,"panel");
-  panel.dataset.product = product.name;
-  const head = el("div",null,"panel-header");
-  head.append(el("div",null,"mark"), el("h2",product.name));
+  const panel=el("article",null,"panel");
+  panel.dataset.product=product.name;
+  const head=el("div",null,"panel-header");
+  head.append(el("div",null,"mark"),el("h2",product.name));
   const rows=latestBySeries(records);
   const supported=rows.filter(r=>(r["Support Status"]||"").toLowerCase()==="supported").length;
-  head.append(el("span",rows.length ? (supported ? supported+" Supported" : rows.length+" Series") : "", "count"));
+  head.append(el("span",rows.length?(supported?supported+" Supported":rows.length+" Series"):"","count"));
   panel.append(head);
-  if (!rows.length) {
-    appendEmpty(panel,pending ? "불러오는 중…" : "수집된 릴리스 정보 없음");
-  } else {
-    const wrap = el("div",null,"table-wrap"), table = el("table");
-    const thead=el("thead"), header=el("tr");
+  if(!rows.length)appendEmpty(panel,pending?"불러오는 중…":"수집된 릴리스 정보 없음");
+  else{
+    const wrap=el("div",null,"table-wrap"),table=el("table"),thead=el("thead"),header=el("tr");
     ["Version","Release","EOS / EOL","Support","Notes"].forEach(s=>header.append(el("th",s)));
-    thead.append(header);table.append(thead);
-    const tbody=el("tbody");
-    for (const r of rows) {
-      const tr=el("tr");
-      const v=el("td"), rel=el("td",normalizeDate(r["Release Date"])||"—","date");
-      v.append(el("div",r.Version,"version"),el("div",r.Series+" Series","series"));
-      const releaseAge = -diffDays(r["Release Date"]);
-      if (releaseAge >= 0 && releaseAge <= 7) v.append(el("span","NEW","status green new"));
-      const eos=lifecyclePeriod(r["EOS Date"]);
-      const eol=lifecyclePeriod(r["EOL Date"]);
-      const end=el("td",null,"date lifecycle");
-      end.append(el("div",eos ? eos.label : "—"));
-      if (eol) end.append(el("div","EOL "+eol.label,"track eol"));
-      const warning=lifecycleWarning(eos,r["Support Status"]||"");
-      if (warning) end.append(el("span",warning,"status amber new"));
-      const sts=el("td");
-      const status=r["Support Status"]||"미확인";
+    thead.append(header);table.append(thead);const tbody=el("tbody");
+    for(const r of rows){
+      const tr=el("tr"),v=el("td"),rel=el("td",normalizeDate(r["Release Date"])||"—","date");
+      const vline=el("div",null,"version-line");vline.append(el("span",r.Version,"version"));
+      const dl=downloadButton(r);if(dl)vline.append(dl);v.append(vline,el("div",r.Series+" Series","series"));
+      const releaseAge=-diffDays(r["Release Date"]);
+      if(releaseAge>=0&&releaseAge<=7)v.append(el("span","NEW","status green new"));
+      const eos=lifecyclePeriod(r["EOS Date"]),eol=lifecyclePeriod(r["EOL Date"]),end=el("td",null,"date lifecycle");
+      end.append(el("div",eos?eos.label:"—"));if(eol)end.append(el("div","EOL "+eol.label,"track eol"));
+      const warning=lifecycleWarning(eos,r["Support Status"]||"");if(warning)end.append(el("span",warning,"status amber new"));
+      const sts=el("td"),status=r["Support Status"]||"미확인";
       sts.append(el("span",status,status.toLowerCase()==="supported"?"status green":status.toLowerCase()==="eos"||status.toLowerCase()==="eol"?"status red":"status neutral"));
-      if (product.name==="PostgreSQL") sts.append(el("span","5-Year Support","track"));
-      else if (r.LTS && r.LTS.toUpperCase()!=="N/A") {
+      if(product.name==="PostgreSQL")sts.append(el("span","5-Year Support","track"));
+      else if(r.LTS&&r.LTS.toUpperCase()!=="N/A"){
         const track=/^yes$/i.test(r.LTS)?"LTS":/^no$/i.test(r.LTS)?(product.name==="MariaDB"?"Rolling":"Non-LTS"):r.LTS;
         sts.append(el("span",track,"track"));
       }
-      const notes=el("td");
-      const noteURL=officialUrl(r["Official URL"]);
-      if(noteURL)notes.append(link("원문 ↗",noteURL,"notes")); else notes.textContent="—";
+      const notes=el("td"),noteURL=officialUrl(r["Official URL"]);
+      if(noteURL)notes.append(link("원문 ↗",noteURL,"notes"));else notes.textContent="—";
       tr.append(v,rel,end,sts,notes);tbody.append(tr);
-
-      const summary=r["Summary"]||r["Summary KO"]||r["Change Summary"]||"";
-      const type=r["Change Type"]||"";
-      const caution=r["Upgrade Note"]||"";
-      if (summary || caution) {
-        const detail=el("tr",null,"summary"), cell=el("td");
-        cell.colSpan=5;
-        if(type) cell.append(el("span",type,"status blue"),document.createTextNode(" "));
-        if(summary) cell.append(el("p",summary));
-        if(caution) cell.append(el("p","업그레이드: "+caution,"caution"));
+      const summary=r["Summary"]||r["Summary KO"]||r["Change Summary"]||"",type=r["Change Type"]||"",caution=r["Upgrade Note"]||"";
+      if(summary||caution){
+        const detail=el("tr",null,"summary"),cell=el("td");cell.colSpan=5;
+        if(type)cell.append(el("span",type,"status blue"),document.createTextNode(" "));
+        if(summary)cell.append(el("p",summary));if(caution)cell.append(el("p","업그레이드: "+caution,"caution"));
         detail.append(cell);tbody.append(detail);
       }
+      const sr=el("tr",null,"security-row"),sc=el("td");sc.colSpan=5;sc.append(securityBlock(r));sr.append(sc);tbody.append(sr);
+      const hr=el("tr",null,"history-row"),hc=el("td");hc.colSpan=5;hc.append(historyBlock(records,r));hr.append(hc);tbody.append(hr);
     }
     table.append(tbody);wrap.append(table);panel.append(wrap);
   }
-  const bottom = el("div",null,"panel-footer");
-  bottom.append(link("공식 Release Notes ↗",product.home,"notes"));
+  const bottom=el("div",null,"panel-footer");bottom.append(link("공식 Release Notes ↗",product.home,"notes"));
   const policy=rows.map(r=>officialUrl(r["Lifecycle URL"])).find(Boolean);
-  if (policy) bottom.append(link("공식 지원 정책 ↗",policy,"notes"));
-  panel.append(bottom);
-  return panel;
+  if(policy)bottom.append(link("공식 지원 정책 ↗",policy,"notes"));panel.append(bottom);return panel;
 }
 function render(records, pending=false) {
   const products=document.getElementById("products");

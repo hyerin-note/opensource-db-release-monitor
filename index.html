@@ -1,83 +1,218 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Open Source DB Release Monitor</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #0f172a;
-        }
-        header {
-            background: #0f172a;
-            color: white;
-            padding: 36px;
-        }
-        header h1 { margin: 0; font-size: 28px; }
-        header p { color: #94a3b8; }
-        main {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 24px;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 24px;
-            border: 1px solid #e2e8f0;
-        }
-        .card h2 { font-size: 20px; margin-top: 0; }
-        .status { color: #64748b; font-size: 14px; }
-        footer {
-            text-align: center;
-            padding: 40px 20px;
-            color: #64748b;
-            font-size: 13px;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Open Source DB Release Monitor</title>
+<style>
+:root{--bg:#f4f6fa;--ink:#182338;--muted:#657289;--line:#e1e6ef;--accent:#24479a;--white:#fff;--green:#137248;--amber:#955311;--red:#b12a3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;font-size:14px;line-height:1.5}a{color:var(--accent)}header{background:#14223b;color:white;padding:28px max(24px,calc((100% - 1320px)/2));border-bottom:3px solid #3b6ee7}header h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em;line-height:1.2;margin:0 0 5px}header p{margin:0;color:#bac9e4;font-size:13px}main{max-width:1368px;margin:auto;padding:26px 24px 36px}.toolbar{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}.last{color:var(--muted);font-size:13px}.refresh{display:inline-flex;align-items:center;gap:7px;background:white;border:1px solid var(--line);padding:8px 13px;border-radius:7px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}.refresh:hover{background:#eef3ff}.refresh[disabled]{opacity:.55;cursor:wait}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #16254006;min-width:0;align-self:start}.panel-header{display:flex;align-items:center;gap:11px;padding:16px 18px;border-bottom:1px solid var(--line)}.mark{width:12px;height:28px;border-radius:4px;flex:none;background:#36689c}.panel[data-product="MySQL"] .mark{background:#00758f}.panel[data-product="MariaDB"] .mark{background:#b08061}.panel[data-product="PostgreSQL"] .mark{background:#336791}.panel[data-product="MaxScale"] .mark{background:#765b9e}.panel h2{font-size:20px;letter-spacing:-.025em;margin:0}.count{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;min-width:480px}th{font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:.02em;color:#67748b;text-align:left;background:#f8fafc;padding:8px 11px;white-space:nowrap}td{padding:12px 11px;vertical-align:top;border-top:1px solid #edf0f5;white-space:nowrap}td:first-child,th:first-child{padding-left:18px}td:last-child,th:last-child{padding-right:18px}.version{font-size:17px;font-weight:750;color:#1d3157;line-height:1.25}.series{font-size:11px;color:var(--muted);margin-top:2px}.date{font-variant-numeric:tabular-nums}.status{display:inline-block;border-radius:5px;font-size:10px;font-weight:700;padding:3px 6px;line-height:1.2;white-space:nowrap}.green{background:#e6f5ec;color:var(--green)}.red{background:#fff0f1;color:var(--red)}.amber{background:#fff4dc;color:var(--amber)}.neutral{background:#eef1f6;color:#56647b}.blue{background:#e9efff;color:#24479a}.track{display:block;margin-top:5px;font-size:11px;color:#657289}.notes{font-size:12px;font-weight:650;text-decoration:none;white-space:nowrap}.notes:hover{text-decoration:underline}.summary td{padding:0 18px 12px;border-top:0;white-space:normal;color:#36465c;font-size:12px}.summary p{margin:0;line-height:1.55}.summary .caution{color:var(--amber);margin-top:4px}.empty{padding:25px 18px;color:var(--muted);text-align:center;font-size:13px}.panel-footer{padding:9px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted);background:#fbfcfd}.error{padding:14px 18px;border:1px solid #f0b4ba;background:#fff1f2;color:#9f2836;border-radius:8px;margin:0 0 18px;font-size:13px}.error a{color:#9f2836;font-weight:600}.error[hidden]{display:none}.new{margin:4px 0 0 0;display:inline-block}footer{max-width:1320px;margin:0 auto;padding:18px 24px 34px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}footer strong{color:var(--ink)}footer span{display:block;margin-top:4px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}@media(max-width:540px){header{padding:24px 16px}main{padding:20px 12px 28px}.toolbar{gap:9px}.last{font-size:12px}.grid{gap:13px}.panel-header{padding:14px 16px}.panel h2{font-size:18px}.panel-footer{padding:9px 16px}footer{padding:18px 13px 28px}}
+</style>
 </head>
 <body>
-    <header>
-        <h1>Open Source DB Release Monitor</h1>
-        <p>Database Releases &amp; Security Updates</p>
-    </header>
+<header>
+  <h1>Open Source DB Release Monitor</h1>
+  <p>공식 릴리스 · 최신 패치 · 지원 종료 정보</p>
+</header>
+<main>
+  <div class="toolbar">
+    <div id="last" class="last" role="status" aria-live="polite">데이터를 불러오는 중…</div>
+    <button type="button" id="refresh" class="refresh"><span aria-hidden="true">↻</span> 새로고침</button>
+  </div>
+  <div id="error" class="error" role="alert" hidden></div>
+  <section id="products" class="grid" aria-label="제품별 릴리스"></section>
+</main>
+<footer>
+  <strong>Developed &amp; Maintained by rin</strong>
+  <span>Open Source Database Engineer · © 2026 rin</span>
+  <span>데이터 출처: 각 제품의 공식 Release Notes 및 지원 정책</span>
+</footer>
 
-    <main>
-        <h2>Database Release Overview</h2>
-        <div class="grid">
-            <div class="card">
-                <h2>MySQL</h2>
-                <p class="status">Awaiting data</p>
-            </div>
-            <div class="card">
-                <h2>MariaDB</h2>
-                <p class="status">Awaiting data</p>
-            </div>
-            <div class="card">
-                <h2>PostgreSQL</h2>
-                <p class="status">Awaiting data</p>
-            </div>
-            <div class="card">
-                <h2>MaxScale</h2>
-                <p class="status">Awaiting data</p>
-            </div>
-        </div>
-    </main>
+<script>
+"use strict";
 
-    <footer>
-        Developed &amp; Maintained by rin<br>
-        Open Source Database Engineer<br><br>
-        &copy; 2026 rin
-    </footer>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJjH2ruE0aZ6OQRe0Q0D0FMUaj1VBRSEpWkehIoqXtBZVfOcy1xKwA9_QmQj0Ugw__DR-npFW5xYfh/pub?gid=1112083124&single=true&output=csv";
+const PRODUCTS = [
+  {name:"MySQL",home:"https://dev.mysql.com/doc/relnotes/"},
+  {name:"MariaDB",home:"https://mariadb.com/docs/release-notes/community-server"},
+  {name:"PostgreSQL",home:"https://www.postgresql.org/docs/release/"},
+  {name:"MaxScale",home:"https://mariadb.com/docs/release-notes/maxscale"}
+];
+const el = (tag, text, className) => {
+  const n = document.createElement(tag);
+  if (text !== undefined && text !== null) n.textContent = text;
+  if (className) n.className = className;
+  return n;
+};
+function officialUrl(value) {
+  try {
+    const url = new URL(value);
+    const domains = ["mysql.com","oracle.com","mariadb.com","mariadb.org","postgresql.org"];
+    if (url.protocol !== "https:") return "";
+    if (domains.some(d => url.hostname === d || url.hostname.endsWith("." + d))) return url.href;
+  } catch (_) {}
+  return "";
+}
+function link(text, url, className) {
+  const a = el("a", text, className);
+  a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+  return a;
+}
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, "");
+  const rows = []; let row = [], field = "", quoted = false;
+  for (let i=0;i<text.length;i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i+1] === '"') {field += '"'; i++;}
+      else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"' && field === "") quoted = true;
+    else if (ch === ",") {row.push(field);field="";}
+    else if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && text[i+1] === "\n") i++;
+      row.push(field);rows.push(row);row=[];field="";
+    } else field += ch;
+  }
+  if (quoted) throw new Error("CSV 형식 오류");
+  if (row.length || field) {row.push(field); rows.push(row);}
+  return rows.filter(r => r.some(v => v.trim() !== ""));
+}
+function normalizeDate(value) {
+  const m = String(value || "").trim().match(/^(\d{4})[-./\s]+(\d{1,2})[-./\s]+(\d{1,2})/);
+  return m ? m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0") : "";
+}
+function dateMs(value) {
+  const iso = normalizeDate(value);
+  return iso ? Date.parse(iso+"T00:00:00Z") : NaN;
+}
+function diffDays(value) {
+  const t = dateMs(value);
+  if (!Number.isFinite(t)) return Infinity;
+  const today = new Date();
+  const nowDate = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
+  return Math.round((t-nowDate)/86400000);
+}
+function compareVersion(a,b) {
+  const aa = String(a).match(/\d+/g) || [];
+  const bb = String(b).match(/\d+/g) || [];
+  for (let i=0;i<Math.max(aa.length,bb.length);i++) {
+    const n = Number(aa[i] || 0)-Number(bb[i] || 0);
+    if (n) return n;
+  }
+  return String(a).localeCompare(String(b),undefined,{numeric:true});
+}
+function buildRecords(text) {
+  const rows = parseCSV(text);
+  if (!rows.length) throw new Error("게시된 시트가 비어 있습니다.");
+  const headers = rows.shift().map(s=>s.trim());
+  const necessary = ["Product","Series","Version","Release Date","Official URL"];
+  if (!necessary.every(x=>headers.includes(x))) throw new Error("Releases 시트의 CSV 헤더를 확인해 주세요.");
+  return rows.map(row => {
+    const r=Object.create(null);
+    headers.forEach((key,i)=>r[key]=String(row[i]||"").trim());
+    return r;
+  }).filter(r=>r.Product && r.Series && r.Version);
+}
+function latestBySeries(records) {
+  const map = new Map();
+  for (const r of records) {
+    const current = map.get(r.Series);
+    if (!current || compareVersion(r.Version,current.Version)>0 ||
+        (compareVersion(r.Version,current.Version)===0 &&
+         normalizeDate(r["Release Date"])>normalizeDate(current["Release Date"]))) map.set(r.Series,r);
+  }
+  return [...map.values()].sort((a,b)=>compareVersion(b.Series,a.Series));
+}
+function appendEmpty(panel, message) {
+  panel.append(el("div",message,"empty"));
+}
+function renderProduct(product, records, pending=false) {
+  const panel = el("article",null,"panel");
+  panel.dataset.product = product.name;
+  const head = el("div",null,"panel-header");
+  head.append(el("div",null,"mark"), el("h2",product.name));
+  const rows=latestBySeries(records);
+  const supported=rows.filter(r=>(r["Support Status"]||"").toLowerCase()==="supported").length;
+  head.append(el("span",rows.length ? (supported ? supported+" Supported" : rows.length+" Series") : "", "count"));
+  panel.append(head);
+  if (!rows.length) {
+    appendEmpty(panel,pending ? "불러오는 중…" : "수집된 릴리스 정보 없음");
+  } else {
+    const wrap = el("div",null,"table-wrap"), table = el("table");
+    const thead=el("thead"), header=el("tr");
+    ["Version","Release","EOS","Support","Notes"].forEach(s=>header.append(el("th",s)));
+    thead.append(header);table.append(thead);
+    const tbody=el("tbody");
+    for (const r of rows) {
+      const tr=el("tr");
+      const v=el("td"), rel=el("td",normalizeDate(r["Release Date"])||"—","date");
+      v.append(el("div",r.Version,"version"),el("div",r.Series+" Series","series"));
+      const releaseAge = -diffDays(r["Release Date"]);
+      if (releaseAge >= 0 && releaseAge <= 7) v.append(el("span","NEW","status green new"));
+      const end=el("td",normalizeDate(r["EOS Date"])||"—","date");
+      const endDays = diffDays(r["EOS Date"]);
+      if (endDays >= 0 && endDays <= 180 && (r["Support Status"]||"").toLowerCase()==="supported") {
+        end.append(el("div","EOS 임박","status amber new"));
+      }
+      const sts=el("td");
+      const status=r["Support Status"]||"미확인";
+      sts.append(el("span",status,status.toLowerCase()==="supported"?"status green":status.toLowerCase()==="eos"||status.toLowerCase()==="eol"?"status red":"status neutral"));
+      if (product.name==="PostgreSQL") sts.append(el("span","5-Year Support","track"));
+      else if (r.LTS && r.LTS.toUpperCase()!=="N/A") sts.append(el("span",/^yes$/i.test(r.LTS)?"LTS":/^no$/i.test(r.LTS)?"Non-LTS":r.LTS,"track"));
+      const notes=el("td");
+      const noteURL=officialUrl(r["Official URL"]);
+      if(noteURL)notes.append(link("원문 ↗",noteURL,"notes")); else notes.textContent="—";
+      tr.append(v,rel,end,sts,notes);tbody.append(tr);
+
+      const summary=r["Summary"]||r["Summary KO"]||r["Change Summary"]||"";
+      const type=r["Change Type"]||"";
+      const caution=r["Upgrade Note"]||"";
+      if (summary || caution) {
+        const detail=el("tr",null,"summary"), cell=el("td");
+        cell.colSpan=5;
+        if(type) cell.append(el("span",type,"status blue"),document.createTextNode(" "));
+        if(summary) cell.append(el("p",summary));
+        if(caution) cell.append(el("p","업그레이드: "+caution,"caution"));
+        detail.append(cell);tbody.append(detail);
+      }
+    }
+    table.append(tbody);wrap.append(table);panel.append(wrap);
+  }
+  const bottom = el("div",null,"panel-footer");
+  bottom.append(link("공식 Release Notes ↗",product.home,"notes"));
+  const policy=rows.map(r=>officialUrl(r["Lifecycle URL"])).find(Boolean);
+  if (policy) bottom.append(link("공식 지원 정책 ↗",policy,"notes"));
+  panel.append(bottom);
+  return panel;
+}
+function render(records, pending=false) {
+  const products=document.getElementById("products");
+  products.replaceChildren(...PRODUCTS.map(p=>renderProduct(p,records.filter(r=>r.Product===p.name),pending)));
+}
+let lastGoodRecords=[];
+async function loadReleases() {
+  const btn=document.getElementById("refresh"), alert=document.getElementById("error"), last=document.getElementById("last");
+  btn.disabled=true;alert.hidden=true;last.textContent="수집 데이터를 불러오는 중…";
+  if(!lastGoodRecords.length)render([],true);
+  try {
+    const response=await fetch(CSV_URL,{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const records=buildRecords(await response.text());
+    lastGoodRecords=records;render(records);
+    const dates=records.map(r=>normalizeDate(r["Collected At"])).filter(Boolean).sort();
+    last.textContent=dates.length?"최근 수집 기록: "+dates[dates.length-1]:"수집 데이터 연결 완료";
+  } catch(error) {
+    render(lastGoodRecords);
+    last.textContent=lastGoodRecords.length?"이전에 불러온 데이터 표시 중":"데이터 연결 실패";
+    alert.replaceChildren(document.createTextNode("게시된 CSV를 불러오지 못했습니다. 게시 설정과 연결 상태를 확인 후 새로고침해 주세요. "),link("CSV 열기",CSV_URL));
+    alert.hidden=false;console.error(error);
+  } finally {btn.disabled=false;}
+}
+document.getElementById("refresh").addEventListener("click",loadReleases);
+loadReleases();
+</script>
 </body>
 </html>

@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Source DB Release Monitor</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 36px;
+        }
+        header h1 { margin: 0; font-size: 28px; }
+        header p { color: #94a3b8; }
+        main {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+        }
+        .card h2 { font-size: 20px; margin-top: 0; }
+        .status { color: #64748b; font-size: 14px; }
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Open Source DB Release Monitor</h1>
+        <p>Database Releases &amp; Security Updates</p>
+    </header>
+
+    <main>
+        <h2>Database Release Overview</h2>
+        <div class="grid">
+            <div class="card">
+                <h2>MySQL</h2>
+                <p class="status">Awaiting data</p>
+            </div>
+            <div class="card">
+                <h2>MariaDB</h2>
+                <p class="status">Awaiting data</p>
+            </div>
+            <div class="card">
+                <h2>PostgreSQL</h2>
+                <p class="status">Awaiting data</p>
+            </div>
+            <div class="card">
+                <h2>MaxScale</h2>
+                <p class="status">Awaiting data</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Developed &amp; Maintained by rin<br>
+        Open Source Database Engineer<br><br>
+        &copy; 2026 rin
+    </footer>
+</body>
+</html>
